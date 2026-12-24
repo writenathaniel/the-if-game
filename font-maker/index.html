@@ -209,8 +209,10 @@ const ok=f=>f&&typeof f.id=='string'&&f.p&&typeof f.p=='object';
 function fresh(f){if(f.v!=2){const o=f.p,p={...BASE};for(const k of NUM)if(typeof o[k]=='number')p[k]=o[k];if(typeof o.wide=='number')p.wide=clamp(.22+.75*o.wide,0,1);f.p=p;for(const c in f.L||{}){const q=f.L[c].p;if(q){const z={};for(const k of NUM)if(typeof q[k]=='number')z[k]=k=='wide'?clamp(.22+.75*q[k],0,1):q[k];f.L[c].p=z}}f.name=f.name||f.w;f.v=2}f.p={...BASE,...f.p};f.L=f.L||{};f.w=typeof f.w=='string'?f.w:'';f.name=typeof f.name=='string'&&f.name?f.name:'My font';return f}
 const keepLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(TR||S));localOK=true}catch(e){localOK=false}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.fonts)){S.fonts=o.fonts.filter(ok).map(fresh);S.cur=o.cur;S.quiz=o.quiz&&o.quiz.step!=null?o.quiz:null}}catch(e){}
+// the starter font first sent to the iPad is cleared there, so he begins at step 1 and builds his own
+const CLEARED='fmy1uypc0riye';if(SITE&&S.fonts.some(f=>f.id==CLEARED)){S.fonts=S.fonts.filter(f=>f.id!=CLEARED);if(S.cur==CLEARED)S.cur=null;keepLocal()}
 // a link ending in #font-… carries one font: it is added once, and never replaces his later changes
-try{const m=location.hash.match(/^#font-([\w-]+)$/);if(m){const f=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(ok(f)&&!S.fonts.some(a=>a.id==f.id)){S.fonts.push(fresh(f));keepLocal()}}}catch(e){console.warn(e)}
+try{const m=location.hash.match(/^#font-([\w-]+)$/);if(m){const f=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(ok(f)&&!(SITE&&f.id==CLEARED)&&!S.fonts.some(a=>a.id==f.id)){S.fonts.push(fresh(f));keepLocal()}}}catch(e){console.warn(e)}
 if(SITE&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 const font=()=>S.fonts.find(f=>f.id==S.cur);
 // every change is kept on the device at once and sent to the account within half a second, even in the middle of a drag; a failed send tries again by itself
